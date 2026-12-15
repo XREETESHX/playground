@@ -277,7 +277,8 @@ function makeGUI() {
     state.discretize = this.checked;
     state.serialize();
     userHasInteracted();
-    updateUI();
+    // Changing the heatmap display does not add a training observation.
+    updateUI(false, false);
   });
   // Check/uncheck the checbox according to the current state.
   discretize.property("checked", state.discretize);
@@ -848,7 +849,7 @@ function getLoss(network: nn.Node[][], dataPoints: Example2D[]): number {
   return loss / dataPoints.length;
 }
 
-function updateUI(firstStep = false) {
+function updateUI(firstStep = false, recordLoss = true) {
   // Update the links visually.
   updateWeightsUI(network, d3.select("g.core"));
   // Update the bias values visually.
@@ -883,7 +884,7 @@ function updateUI(firstStep = false) {
   d3.select("#loss-train").text(humanReadable(lossTrain));
   d3.select("#loss-test").text(humanReadable(lossTest));
   d3.select("#iter-number").text(addCommas(zeroPad(iter)));
-  lineChart.addDataPoint([lossTrain, lossTest]);
+  if (recordLoss) { lineChart.addDataPoint([lossTrain, lossTest]); }
 }
 
 function constructInputIds(): string[] {
